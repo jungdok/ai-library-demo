@@ -1,0 +1,29 @@
+/* 0.4.12 활동 로그 (activity.js) — 설정 칸 #panel-activity, 문제 알림 #act-alert */
+.act-tools { gap: 8px; flex-wrap: wrap; align-items: center; }
+.act-list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 420px; overflow-y: auto;
+  border: 1px solid var(--line); border-radius: var(--r-md); }
+.act-list:empty { display: none; }
+.act-row { display: grid; grid-template-columns: auto auto 1fr auto; gap: 4px 10px; align-items: baseline;
+  padding: 8px 12px; font-size: 13px; border-bottom: 1px solid var(--line); }
+.act-row:last-child { border-bottom: 0; }
+.act-row time { color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.act-type { color: var(--text-2); white-space: nowrap; }
+.act-msg { color: var(--text); word-break: break-word; }
+.act-row.warn { background: var(--orange-soft); }
+.act-row.error { background: var(--red-soft); }
+.act-row.error .act-msg { color: var(--red); }
+.act-open { font-size: 12px; padding: 2px 8px; }
+#act-more { margin-top: 8px; }
+@media (max-width: 860px) {
+  .act-row { grid-template-columns: auto 1fr auto; }
+  .act-row .act-msg { grid-column: 1 / -1; }
+}
+
+.act-alert { position: fixed; top: 16px; right: 16px; z-index: 60; max-width: min(420px, calc(100vw - 32px));
+  display: flex; gap: 8px; align-items: center; padding: 10px 12px 10px 16px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--red); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-2); font-size: 14px; }
+.act-alert[hidden] { display: none; }
+.act-alert span { flex: 1; }
+.act-alert button { white-space: nowrap; }
+.act-alert .x { background: none; border: 0; color: var(--text-3); cursor: pointer; padding: 4px; }

@@ -1,0 +1,119 @@
+/* ─────────────────────────────────────────────
+ * home.css — 도서관 첫 화면
+ * 인사 카드(hero) · 오늘의 복습 · 비슷한 의미 · 골라서 내보내기 막대
+ * ───────────────────────────────────────────── */
+
+/* 인사 카드 */
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+  padding: 20px 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.hero .ico.box { width: 52px; height: 52px; font-size: 28px; background: var(--blue-soft); }
+.hero-text { flex: 1; min-width: 0; }
+.hero-hi { margin: 0; color: var(--text-3); font-size: 14px; font-weight: 600; }
+.hero h2 { margin: 2px 0 0; font-size: 20px; font-weight: 700; line-height: 1.4; letter-spacing: -.03em; }
+.hero-ask {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+}
+.hero-ask:hover { background: color-mix(in srgb, var(--blue) 18%, var(--surface)); }
+
+/* 오늘의 복습 */
+.review {
+  position: relative;
+  margin-top: 12px;
+  padding: 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.review h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; font-weight: 700; color: var(--blue); }
+.rv-sum { margin: 6px 0 4px; padding-right: 96px; font-size: 24px; font-weight: 800; line-height: 1.35; letter-spacing: -.03em; }
+.rv-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.rv-list li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-2);
+  font-size: 15px;
+}
+.rv-list li:first-child { border-top: 0; }
+.rv-list .callno { font-size: 13px; }
+.rv-how { margin: 14px 0 0; color: var(--text-4); font-size: 13px; }
+.rv-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.rv-actions #rv-start { flex: 1; max-width: 280px; min-height: 52px; border-radius: var(--r-md); font-size: 17px; }
+.stamp {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: flex;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: var(--r-full);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* 비슷한 의미 (말로 찾기) */
+.sem { margin-top: 28px; }
+.semhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px; margin: 0 8px; }
+.sem h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.sem .hint { margin: 4px 8px 10px; }
+.sem .catalog:empty { display: none; }
+
+/* 골라서 내보내기 막대 */
+.selbar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 5;
+  margin: 16px 0 0;
+  padding: 16px 20px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+}
+.selbar > p { margin: 0 0 10px; font-size: 15px; }
+.selbar input[type="text"] { width: 100%; margin-bottom: 10px; }
+.selbar .hint { margin: 8px 0 0; }
+body.selmode #list .card { position: relative; padding-left: 60px; }
+body.selmode #list .card::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  border-radius: 50%;
+  background: var(--fill-hover);
+}
+body.selmode #list .card[aria-pressed="true"] { background: var(--blue-soft); }
+body.selmode #list .card[aria-pressed="true"]::before {
+  background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;
+}

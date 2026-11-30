@@ -1,0 +1,55 @@
+/* ─────────────────────────────────────────────
+ * base.css — 바탕 규칙 (초기화, 글자, 공용 작은 조각)
+ * ───────────────────────────────────────────── */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.6 var(--font);
+  letter-spacing: -.01em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+::selection { background: var(--blue-soft); }
+[hidden] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 이모지 아이콘 (Tossface) */
+.ico {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  font-family: var(--emoji);
+  font-style: normal;
+  line-height: 1;
+}
+.ico.box {           /* 동그란 바탕 위 아이콘 */
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--fill);
+  font-size: 20px;
+}
+.ico.box.blue { background: var(--blue-soft); }
+
+/* 공용 글자 조각 */
+.callno { color: var(--text-4); font-weight: 500; font-variant-numeric: tabular-nums; }
+.hint { margin: 8px 0 0; min-height: 1em; color: var(--text-4); font-size: 13px; line-height: 1.55; }
+mark { background: color-mix(in srgb, var(--blue) 20%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+kbd {
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--fill);
+  color: var(--text-3);
+  font: 600 11px/1.6 var(--font);
+}
+code { font-size: .88em; padding: 1px 5px; border-radius: var(--r-xs); background: var(--fill); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

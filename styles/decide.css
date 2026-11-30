@@ -1,0 +1,62 @@
+/* ─────────────────────────────────────────────
+ * decide.css — 결정·선택 (0.4.3, lib-decide.js)
+ * 상세 보기 비교표 · "내 결정 기록" 화면 (탭·목록·사유 막대·추천 대신 고른 것)
+ * 색은 tokens.css 변수만 씀. .study-mode(탭 모양)는 study-read.css 것을 같이 씀
+ * ───────────────────────────────────────────── */
+
+/* 상세 보기 비교표 */
+.dtable { margin-bottom: 16px; padding: 14px 16px; border-radius: var(--r-md); background: var(--surface-2); }
+.dt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 10px; }
+.dt-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.dt-subj { color: var(--text-3); font-weight: 600; }
+.dt-switch { margin-left: auto; }
+.dt-wrap { overflow-x: auto; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px var(--line); background: var(--surface); }
+.dt { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; }
+.dt th, .dt td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.dt thead th { background: var(--fill); color: var(--text-3); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.dt tbody th { min-width: 96px; color: var(--text); font-weight: 700; }
+.dt tbody tr:last-child th, .dt tbody tr:last-child td { border-bottom: 0; }
+.dt tr.cur th { color: var(--blue); }
+.dt-at { white-space: nowrap; color: var(--text-4); font-size: 12.5px; }
+.dt-at .linkbtn { font-size: 12.5px; }
+.dt-note { margin: 8px 0 0; color: var(--text-4); font-size: 12.5px; }
+.dt-btns { margin-top: 10px; }
+.dt-btns button { min-height: 36px; font-size: 13.5px; }
+
+/* 내 결정 기록 */
+.dc-tabs { margin: 8px 0 16px; }
+.dc-tabs .n { margin-left: 2px; color: var(--text-4); font-weight: 600; }
+.dc-sec { margin-top: 18px; padding: 16px 20px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1); }
+.dc-sec h3 { margin: 0 0 8px; font-size: 15px; font-weight: 800; }
+.dc-sec h3 .n { color: var(--text-4); font-weight: 600; }
+.dc-list { margin: 0; padding: 0; list-style: none; }
+.dc-row { padding: 10px 0; border-top: 1px solid var(--line); }
+.dc-row:first-child { border-top: 0; }
+.dc-main { display: block; padding: 0; border: 0; background: none; color: var(--text-2); font-size: 15px; line-height: 1.5; text-align: left; cursor: pointer; }
+.dc-main b { color: var(--text); }
+.dc-main:hover b { color: var(--blue); }
+.dc-arrow { color: var(--blue); font-weight: 800; }
+.dc-meta { margin: 2px 0 0; color: var(--text-4); font-size: 12.5px; }
+.dc-off { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: var(--r-xs); background: var(--purple-soft); color: var(--purple); font-weight: 700; }
+.dc-stats ul { margin: 0; padding: 0; list-style: none; }
+.dc-stats li { display: grid; grid-template-columns: minmax(90px, 180px) 1fr 28px; align-items: center; gap: 10px; padding: 4px 0; font-size: 14px; }
+.dc-r { color: var(--text-2); }
+.dc-bar { height: 8px; border-radius: var(--r-full); background: var(--fill); overflow: hidden; }
+.dc-bar i { display: block; height: 100%; border-radius: inherit; background: var(--orange); }
+.dc-stats b { text-align: right; color: var(--text-3); }
+.dc-offlist { margin: 0; padding-left: 1.2em; }
+.dc-offlist li { margin: 6px 0; }
+#dc-body > .row { margin-top: 16px; }
+
+@media (max-width: 600px) {
+  .dt-switch { margin-left: 0; }
+  .dc-sec { padding: 14px 16px; }
+  .dc-stats li { grid-template-columns: minmax(70px, 120px) 1fr 24px; }
+}
+
+/* 내 결정 기록 안의 확인할 것 (0.4.3) */
+.dc-askn { margin-left: 4px; padding: 0 6px; border-radius: var(--r-full); background: var(--blue); color: var(--on-blue); font-size: 11.5px; font-weight: 700; }
+.dc-asks { box-shadow: inset 0 0 0 2px var(--blue-soft), var(--shadow-1); }
+.dc-ask { padding: 4px 0 14px; border-top: 1px solid var(--line); }
+.dc-ask:first-child { border-top: 0; }
+.dc-ask .ib-title { margin-top: 6px; }

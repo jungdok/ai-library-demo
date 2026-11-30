@@ -1,0 +1,51 @@
+/* ─────────────────────────────────────────────
+ * settings-fold.css — 설정 칸 접기·펼치기, Gemini 사용량 (0.4.9, lib-settings.js)
+ * ───────────────────────────────────────────── */
+#view-settings .viewhead .set-foldall { margin-left: auto; }
+.panel.fold > h3 { cursor: pointer; user-select: none; margin-bottom: 6px; }
+.panel.fold > h3::after {
+  content: '';
+  margin-left: auto;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--text-4);
+  border-bottom: 2px solid var(--text-4);
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform .2s var(--ease);
+}
+.panel.fold.folded > h3 { margin-bottom: 0; }
+.panel.fold.folded > h3::after { transform: rotate(-45deg); }
+.panel.fold.folded > :not(h3) { display: none !important; }
+.panel.fold > h3:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: var(--r-xs); }
+.panel.fold.folded:hover { box-shadow: var(--shadow-2); }
+
+.gm-usage { margin-top: 8px; font-size: 14px; color: var(--text-2); }
+.gm-usage p { margin: 6px 0; }
+.gm-usage .sub { font-size: 13px; color: var(--text-4); }
+.gm-usage .warn { color: var(--red); }
+.gm-use-list { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px; max-width: 360px; }
+.gm-use-list li { display: flex; justify-content: space-between; padding: 6px 10px; border-radius: var(--r-xs); background: var(--fill); }
+/* 0.4.10: 자동 정리 시간대·하루 최대 */
+.gm-when { gap: 8px 14px; margin-top: 8px; align-items: center; }
+.gm-when label { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-2); }
+.gm-when select { width: auto; min-width: 84px; }
+
+/* 0.4.14 사용량 게이지 (lib-settings.js renderUsage) */
+.gm-gauges { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 10px; max-width: 520px; }
+.gm-g-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; }
+.gm-g-name { color: var(--text-2); overflow-wrap: anywhere; }
+.gm-g-name small { color: var(--text-4); }
+.gm-bar { position: relative; height: 10px; margin-top: 4px; border-radius: var(--r-full); background: var(--fill); overflow: hidden; }
+.gm-bar i { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width .3s; }
+.gm-bar s { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text-3); text-decoration: none; }
+.gm-gauge.mid .gm-bar i { background: var(--blue); }
+.gm-gauge.high .gm-bar i { background: var(--orange); }
+.gm-gauge.full .gm-bar i { background: var(--red); }
+.gm-gauge.unk .gm-bar { background: repeating-linear-gradient(45deg, var(--fill), var(--fill) 6px, transparent 6px, transparent 12px); }
+.gm-gauge .sub { margin: 2px 0 0; }
+.gm-paused { padding: 8px 12px; border-radius: var(--r-sm); background: var(--orange-soft); color: var(--text); font-size: 13.5px; }
+.gm-limit { gap: 8px 16px; margin-top: 10px; align-items: center; }
+.gm-limit label { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-2); }
+.gm-limit input { width: 90px; padding: 8px 10px; border: 0; border-radius: var(--r-sm); background: var(--fill); color: var(--text); }
+.gm-limit input:focus { outline: none; box-shadow: 0 0 0 2px var(--blue); }
+.gm-limit select { width: auto; }

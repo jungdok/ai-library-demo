@@ -1,0 +1,140 @@
+/* 기록도서관 데모 전용 스타일 (demo/demo.css). 색은 styles/tokens.css 변수만 씀 → 다크 모드도 따라감 */
+
+.demo-hide { display: none !important; }
+body.demo-modal-open { overflow: hidden; }
+
+/* 위쪽 안내 띠 */
+.demo-bar {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px;
+  padding: 9px 16px; background: var(--blue-soft); color: var(--text-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--blue) 25%, transparent);
+  font-size: 13.5px; line-height: 1.45; text-align: center;
+}
+.demo-bar p { margin: 0; }
+.demo-bar b { color: var(--blue-strong); }
+.demo-bar-btns { display: flex; gap: 6px; flex: none; }
+.demo-bar-btns button, .demo-bar-btns a {
+  font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: var(--r-full);
+  border: 0; cursor: pointer; text-decoration: none; background: var(--surface); color: var(--text-2);
+}
+.demo-bar-btns a.demo-bar-fb { background: var(--blue); color: var(--on-blue); }
+.demo-bar-err { width: 100%; margin: 0; color: var(--red); font-weight: 600; }
+
+/* 떠 있는 "검색 저장 체험" 버튼 */
+.demo-fab {
+  position: fixed; right: 20px; bottom: 22px; z-index: 30;
+  display: inline-flex; align-items: center; gap: 6px; padding: 12px 18px;
+  border: 0; border-radius: var(--r-full); background: var(--text); color: var(--surface);
+  font: 600 14.5px/1 var(--font); box-shadow: var(--shadow-3); cursor: pointer;
+}
+.demo-fab:hover { transform: translateY(-1px); }
+.demo-fab:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+/* 비서 입력창·상세 서랍·복습 화면을 가리지 않게 */
+body[data-view="chat"] .demo-fab,
+body:has(#drawer:not([hidden])) .demo-fab,
+body:has(#study:not([hidden])) .demo-fab { display: none; }
+
+/* 안내 3단계 · 체험 고르기 공통 배경 */
+.demo-tour, .demo-sheet-wrap {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: var(--dim);
+}
+.demo-tour[hidden], .demo-sheet-wrap[hidden], .demo-save[hidden] { display: none; }
+.demo-tour-card, .demo-sheet {
+  width: min(440px, 100%); max-height: calc(100dvh - 32px); overflow: auto;
+  background: var(--surface); color: var(--text); border-radius: var(--r-xl); box-shadow: var(--shadow-3);
+  padding: 20px 22px 18px; animation: demo-in .22s var(--ease);
+}
+.demo-tour-top { display: flex; justify-content: space-between; align-items: center; }
+.demo-dots { display: flex; gap: 6px; }
+.demo-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--grey-300); }
+.demo-dots i.on { width: 20px; border-radius: 4px; background: var(--blue); }
+.demo-link { border: 0; background: none; color: var(--text-3); font: inherit; font-size: 13.5px; cursor: pointer; padding: 4px; }
+.demo-tour-ico { font-family: var(--emoji); font-size: 44px; margin: 14px 0 4px; }
+.demo-tour-card h2 { margin: 0 0 8px; font-size: 21px; }
+.demo-tour-card p { margin: 0; color: var(--text-2); font-size: 15px; line-height: 1.65; }
+.demo-sub { color: var(--text-3); font-size: 13.5px; }
+.demo-tour-btns { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 20px; }
+.demo-tour-right { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.demo-tour-btns button {
+  font: 600 14.5px/1 var(--font); padding: 11px 16px; border-radius: var(--r-sm); border: 0; cursor: pointer;
+  background: var(--fill); color: var(--text-2);
+}
+.demo-tour-btns button.primary { background: var(--blue); color: var(--on-blue); }
+
+/* 체험 고르기 */
+.demo-sheet-top { display: flex; justify-content: space-between; align-items: center; }
+.demo-sheet h2 { margin: 0; font-size: 19px; }
+.demo-sheet .demo-sub { margin: 6px 0 12px; }
+.demo-x { border: 0; background: var(--fill); color: var(--text-3); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 14px; }
+.demo-presets { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.demo-presets button {
+  width: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; text-align: left;
+  padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2);
+  color: var(--text); font: 500 15px/1.4 var(--font); cursor: pointer;
+}
+.demo-presets button:hover, .demo-presets button:focus-visible { border-color: var(--blue); background: var(--blue-soft); outline: none; }
+.demo-presets button > span:nth-child(2) { flex: 1; min-width: 60%; }
+.demo-tag { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-full); background: var(--purple-soft); color: var(--purple); }
+.demo-g {
+  flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: #fff; color: #4285F4; font: 700 14px/1 Arial, sans-serif; box-shadow: 0 0 0 1px var(--line);
+}
+.demo-g.big { width: 30px; height: 30px; font-size: 17px; }
+
+/* 구글 화면처럼 보이는 작은 창 */
+.demo-google { position: fixed; inset: 0; z-index: 55; display: flex; align-items: flex-start; justify-content: center; padding: 70px 16px 16px; background: rgba(0, 0, 0, .25); transition: opacity .3s; }
+.demo-google.out { opacity: 0; }
+.demo-google-card { width: min(520px, 100%); background: #fff; color: #202124; border-radius: 18px; padding: 16px 18px; box-shadow: var(--shadow-3); animation: demo-in .2s var(--ease); }
+.demo-google-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 999px; box-shadow: 0 1px 6px rgba(32, 33, 36, .28); font-size: 15px; }
+.demo-google-q { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.demo-google-mode { margin: 12px 0 6px; font-size: 13px; font-weight: 600; color: #1a73e8; }
+.demo-google-a { min-height: 44px; font-size: 14px; line-height: 1.6; color: #3c4043; }
+.demo-google-a p { margin: 0; }
+.demo-google-a > span { display: inline-block; width: 7px; height: 7px; margin: 14px 3px 0 0; border-radius: 50%; background: #8ab4f8; animation: demo-dot 1s infinite; }
+.demo-google-a > span:nth-child(2) { animation-delay: .15s; }
+.demo-google-a > span:nth-child(3) { animation-delay: .3s; }
+
+/* 저장 알림 (content.js 알림 흉내) */
+.demo-save {
+  position: fixed; right: 20px; bottom: 80px; z-index: 50; display: flex; align-items: center; gap: 10px;
+  width: min(360px, calc(100vw - 32px)); padding: 12px 14px; border-radius: var(--r-md);
+  background: #1B2130; color: #F2F4F8; box-shadow: var(--shadow-3); animation: demo-in .2s var(--ease); transition: opacity .3s;
+}
+.demo-save.out { opacity: 0; }
+.demo-save-ico { font-family: var(--emoji); font-size: 22px; }
+.demo-save-t { flex: 1; min-width: 0; display: grid; font-size: 13px; }
+.demo-save-t b { font-size: 14px; }
+.demo-save-t span { color: #B9C0CE; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.demo-save button { flex: none; border: 0; border-radius: 8px; padding: 7px 11px; background: #3182F6; color: #fff; font: 600 13px/1 var(--font); cursor: pointer; }
+
+/* AI 비서 예시 질문 */
+.demo-chat-ex { display: flex; gap: 6px; align-items: center; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.demo-chat-ex::-webkit-scrollbar { display: none; }
+.demo-chat-lbl { flex: none; font-size: 12px; font-weight: 700; color: var(--purple); }
+.demo-chat-ex button {
+  flex: none; border: 1px solid color-mix(in srgb, var(--purple) 30%, transparent); background: var(--purple-soft); color: var(--text-2);
+  border-radius: var(--r-full); padding: 6px 11px; font: 500 13px/1.2 var(--font); cursor: pointer; white-space: nowrap;
+}
+#ch-foot { display: none; }
+
+/* 설정 데모 칸 */
+.demo-panel { border: 1px solid color-mix(in srgb, var(--blue) 30%, transparent); }
+
+@keyframes demo-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes demo-dot { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .demo-tour-card, .demo-sheet, .demo-google-card, .demo-save { animation: none; }
+  .demo-google-a > span { animation: none; }
+}
+
+/* 좁은 화면 (폰): 아래 탭 막대 위로 */
+@media (max-width: 860px) {
+  .demo-fab { right: 14px; bottom: calc(78px + env(safe-area-inset-bottom)); padding: 11px 15px; font-size: 14px; }
+  .demo-save { right: 16px; bottom: calc(136px + env(safe-area-inset-bottom)); }
+  .demo-bar { font-size: 12.5px; padding: 8px 12px; }
+}
+@media (max-width: 480px) {
+  .demo-tour-card, .demo-sheet { padding: 18px 16px 16px; }
+  .demo-tour-btns button { padding: 11px 13px; }
+}

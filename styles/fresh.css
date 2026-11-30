@@ -1,0 +1,30 @@
+/* 0.4.15 신선도 (lib-fresh.js): 목록 칩, 상세 #d-fresh, 설정 #panel-fresh */
+.chip.fresh { background: var(--orange-soft); color: var(--orange); font-weight: 600; }
+
+.freshbox { margin-bottom: 16px; padding: 12px 16px; border-radius: var(--r-md); background: var(--surface-2); }
+.freshbox[hidden] { display: none; }
+.freshbox.stale { background: var(--orange-soft); }
+.freshbox.stale .fr-line b { color: var(--orange); }
+.fr-line { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; font-size: 14.5px; }
+.fr-sub { margin: 2px 0 0; color: var(--text-3); font-size: 13px; line-height: 1.5; }
+.fr-line .fr-sub { margin: 0; }
+.fr-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.fr-acts button, .fr-acts select, .fr-acts .btnlink { font-size: 13px; padding: 6px 10px; }
+.fr-acts select { width: auto; }
+.btnlink {
+  display: inline-block; border-radius: var(--r-sm, 8px); background: var(--surface); color: var(--blue);
+  font-weight: 600; text-decoration: none; border: 1px solid var(--line);
+}
+.btnlink:hover { background: var(--surface-2); }
+
+.fr-cats { margin: 8px 0; padding-left: 4px; list-style: none; font-size: 13.5px; line-height: 1.8; }
+.fr-words { color: var(--text-4); font-size: 12.5px; }
+.fr-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.fr-item { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.fr-main { min-width: 0; flex: 1; }
+.fr-title { display: block; padding: 0; border: 0; background: none; color: var(--text); font-size: 14.5px; font-weight: 700; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.fr-title:hover { color: var(--blue); }
+.fr-item .fr-acts { margin-top: 0; flex-shrink: 0; }
+@media (max-width: 600px) {
+  .fr-item { flex-direction: column; align-items: stretch; }
+}

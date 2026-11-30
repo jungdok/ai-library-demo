@@ -1,0 +1,24 @@
+/* ─────────────────────────────────────────────
+ * hint.css — AI 비서 힌트 모드 (0.4.6, lib-hint.js)
+ * 맥락 줄 · 단서 · 떠올랐어요/힌트 더/답 보기 · 입력창 아래 켜고 끄기
+ * ───────────────────────────────────────────── */
+.msg.ai .bubble.hint-box { display: grid; gap: 10px; }
+.hint-q { margin: 0; font-weight: 700; }
+.hint-ctx, .hint-clues { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.hint-ctx li { font-size: 15px; line-height: 1.55; color: var(--text-2); }
+.hint-clues li {
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--blue-soft);
+  font-size: 15px;
+  line-height: 1.55;
+  animation: msg-in .3s var(--ease);
+}
+.hint-clues b { margin-right: 6px; color: var(--blue); font-size: 13px; }
+.hint-acts button { min-height: 38px; }
+
+.hint-done { margin: 0 0 10px; padding: 8px 12px; border-radius: var(--r-md); background: var(--blue-soft); font-size: 14px; font-weight: 600; color: var(--text-2); }
+.hint-done.got { background: var(--green-soft); }
+
+.chat-opt { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 10px 0 0; font-size: 13px; color: var(--text-3); cursor: pointer; }
+.chat-opt input { width: 16px; height: 16px; margin: 0; accent-color: var(--blue); cursor: pointer; }

@@ -1,0 +1,105 @@
+/* ─────────────────────────────────────────────
+ * study.css — 복습 모드 (가운데 큰 카드)
+ * 머리 · 질문 면 · 직접 써보는 퀴즈 · 채점 결과 · 기억 버튼 3개 · 끝 화면
+ * ───────────────────────────────────────────── */
+.study { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; }
+.study .scrim { position: absolute; inset: 0; background: var(--dim); }
+.study-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 100%);
+  max-height: calc(100vh - 48px);
+  border-radius: var(--r-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+  animation: pop-in .28s var(--ease);
+}
+@keyframes pop-in { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+.study-card:focus { outline: none; }
+.study-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px 0 28px; }
+.study-pos { margin: 0; color: var(--blue); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.study-body { padding: 16px 28px 28px; overflow-y: auto; }
+.study-meta { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; font-size: 13px; color: var(--text-4); }
+.study-body h2 { margin: 8px 0 6px; font-size: 26px; font-weight: 800; line-height: 1.38; letter-spacing: -.03em; }
+.study-body > .cardbox { margin-top: 18px; }
+.study-qs { margin: 8px 0 0; padding-left: 1.3em; color: var(--text-3); font-size: 15px; }
+.study-qs:empty { display: none; }
+.study-qs li { margin: 2px 0; }
+.study-hint { margin: 24px 0 12px; color: var(--text-3); font-size: 15px; }
+.study-answer { margin: 20px -28px 0; padding: 0 28px; border-top: 10px solid var(--bg); }
+.study-answer .turn { padding: 22px 0; }
+.study-answer .turn + .turn { margin: 0; padding: 22px 0; border-top: 1px solid var(--line); }
+#s-reveal kbd, #s-check kbd, .grades kbd { margin-left: 6px; background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; opacity: .8; }
+
+/* 직접 써보기 */
+.try { margin: 0 0 14px; }
+.try label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; color: var(--text-3); }
+.try .opt { font-weight: 500; }
+.try textarea { display: block; width: 100%; font-size: 16px; }
+.front-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.front-btns button { min-height: 48px; padding: 0 20px; border-radius: var(--r-md); font-size: 16px; }
+
+/* 채점 결과 */
+.result { margin: 18px 0 4px; padding: 16px 18px; border-radius: var(--r-md); background: var(--surface-2); font-size: 15px; }
+.result p { margin: 0 0 6px; }
+.result p b { display: block; font-size: 13px; color: var(--text-3); }
+.result .verdict { margin-bottom: 8px; font-size: 19px; font-weight: 800; }
+.result.correct { background: var(--green-soft); }
+.result.correct .verdict { color: var(--green); }
+.result.partial { background: var(--orange-soft); }
+.result.partial .verdict { color: var(--orange); }
+.result.wrong { background: var(--red-soft); }
+.result.wrong .verdict { color: var(--red); }
+.result details { margin: 6px 0; font-size: 14px; color: var(--text-3); }
+.result summary { cursor: pointer; }
+.result .mine b { margin-bottom: 2px; }
+
+/* 기억 버튼 */
+.study-grade { padding: 12px 20px 20px; box-shadow: 0 -1px 0 var(--line); background: var(--surface); }
+.study-grade > p { margin: 0 0 10px 4px; font-size: 14px; color: var(--text-3); }
+.grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.grades button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 14px 8px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--fill);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+}
+.grades button:hover { background: var(--fill-hover); }
+.grades button::before { font-family: var(--emoji); font-size: 26px; line-height: 1.2; }
+.grades [data-grade="again"]::before { content: "😵"; }
+.grades [data-grade="hard"]::before { content: "🤔"; }
+.grades [data-grade="good"]::before { content: "😎"; }
+.grades button b { font-size: 15px; }
+.grades button span { font-size: 13px; color: var(--text-3); }
+.grades button kbd { margin: 4px 0 0; }
+.grades .good { background: var(--blue); color: var(--on-blue); }
+.grades .good:hover { background: var(--blue-strong); }
+.grades .good span { color: inherit; opacity: .85; }
+.grades button.suggested { box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 45%, transparent); }
+.grades button.suggested::after {
+  content: "추천";
+  position: absolute;
+  top: -9px;
+  right: 10px;
+  padding: 0 7px;
+  border-radius: var(--r-full);
+  background: var(--blue);
+  color: var(--on-blue);
+  font: 700 11px/1.7 var(--font);
+}
+.study-grade .linkbtn { margin: 12px 0 0 4px; color: var(--text-4); font-size: 13px; }
+
+/* 끝 화면 */
+.study-done { display: grid; justify-items: center; padding: 48px 32px; text-align: center; }
+.study-done::before { content: "🎉"; font-family: var(--emoji); font-size: 56px; line-height: 1; margin-bottom: 16px; }
+.study-done h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.03em; }
+.study-done p { margin: 8px auto 24px; max-width: 40ch; color: var(--text-3); }

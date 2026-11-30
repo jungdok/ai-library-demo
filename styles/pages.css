@@ -1,0 +1,32 @@
+/* ─────────────────────────────────────────────
+ * pages.css — 도서관 밖 화면들
+ * 화면 머리(viewhead) · 설정 · 휴지통 · 정리 노트 · 주간 리포트
+ * ───────────────────────────────────────────── */
+.viewhead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 16px; }
+.viewhead h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
+
+/* 설정 */
+#tp-text { display: block; width: 100%; max-width: 420px; margin-top: 12px; line-height: 1.75; }
+.gemini label { display: block; margin: 14px 0 6px; font-size: 14px; font-weight: 600; color: var(--text-3); }
+.gemini label .opt { font-weight: 500; font-size: 13px; }
+.gemini input { width: 100%; max-width: 420px; }
+
+/* 휴지통 */
+.catalog.trash { margin-top: 14px; }
+.trash-item { display: grid; grid-template-columns: 100px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 24px; }
+.trash-item .spine { display: grid; gap: 0; }
+.trash-item .title { display: block; font-weight: 700; }
+.trash-item .ex { display: block; color: var(--text-3); font-size: 13px; }
+.trash-btns { display: flex; gap: 6px; }
+.trash-btns button { min-height: 34px; padding: 0 12px; font-size: 13px; }
+
+/* 정리 노트 · 주간 리포트 (목록 + 읽기 화면) */
+#nt-src { width: auto; min-width: 220px; max-width: 100%; }
+.notes-list { margin-top: 16px; }
+.notes-list .callno { white-space: normal; }
+.noteview { padding: 4px 0 40px; }
+.noteview > h2 { margin: 18px 0 6px; font-size: 26px; font-weight: 800; line-height: 1.38; letter-spacing: -.03em; }
+.noteview .md { max-width: 70ch; padding: 24px 28px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1); }
+.noteview .md h4 { margin-top: 1.8em; }
+.noteview .md h4:first-child { margin-top: 0; }
+.noteview .similar { background: var(--surface); box-shadow: var(--shadow-1); }

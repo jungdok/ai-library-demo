@@ -1,0 +1,264 @@
+/* ─────────────────────────────────────────────
+ * components.css — 여러 화면에서 같이 쓰는 부품
+ * 버튼 · 입력칸 · 체크 · 칩/뱃지/태그 · 카드(panel) · 목록 카드(card) · 빈 화면 · 알림(toast)
+ * ───────────────────────────────────────────── */
+
+/* ── 버튼: 기본은 회색 채움(보조), .primary는 파랑 ── */
+.btn,
+.rv-actions button, .sheet-actions > *, .front-btns button,
+.row button, .row .filebtn, .trash-btns button, .backup button, .filebtn,
+button.primary, a.primary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--fill);
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s var(--ease), transform .1s var(--ease), filter .15s;
+}
+.btn:hover,
+.rv-actions button:hover, .sheet-actions > *:hover, .front-btns button:hover,
+.row button:hover, .row .filebtn:hover, .trash-btns button:hover, .backup button:hover, .filebtn:hover { background: var(--fill-hover); }
+button.primary, a.primary, .front-btns button.primary, .btn.primary { background: var(--blue); color: var(--on-blue); }
+button.primary:hover, a.primary:hover, .front-btns button.primary:hover { background: var(--blue-strong); }
+button:active:not(:disabled), a.primary:active { transform: scale(.97); }
+button:disabled { opacity: .45; cursor: default; }
+.filebtn input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.filebtn:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* 글자만 있는 버튼 */
+.linkbtn, button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.linkbtn:hover, button.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.row button.link { background: none; min-height: 40px; padding: 0 8px; color: var(--text-3); }
+.danger { color: var(--red) !important; }
+.close, .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text-3);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.close:hover, .back:hover { background: var(--fill); color: var(--text); }
+.back { margin-left: -12px; }
+
+/* ── 입력칸 ── */
+select, input[type="text"], input[type="search"], input[type="password"], input[type="time"], textarea {
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--fill);
+  color: var(--text);
+  transition: box-shadow .15s;
+}
+select { padding: 9px 12px; cursor: pointer; }
+input[type="text"], input[type="password"], input[type="time"] { padding: 10px 12px; }
+textarea { padding: 12px 14px; line-height: 1.65; resize: vertical; }
+select:focus, input:focus, textarea:focus { outline: none; box-shadow: 0 0 0 2px var(--blue); }
+::placeholder { color: var(--text-4); }
+
+/* 체크 (토스 체크박스처럼 동그랗게) */
+.check { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 15px; line-height: 1.5; cursor: pointer; }
+.check input {
+  appearance: none;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--fill-hover);
+  cursor: pointer;
+  transition: background .15s;
+}
+.check input:checked {
+  background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;
+}
+.inline { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 14px; color: var(--text-3); }
+.inline select, .inline input { width: auto; }
+.inline input:disabled { opacity: .5; }
+
+/* ── 칩·뱃지·태그 ── */
+.chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.chip, .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: var(--r-xs);
+  background: var(--fill);
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+.chip.lens, .badge.lens { background: var(--green-soft); color: var(--green); }
+.chip.site, .badge.site { background: var(--purple-soft); color: var(--purple); }
+.chip.rough { background: var(--orange-soft); color: var(--orange); }
+.chip.topic { background: var(--blue-soft); color: var(--blue); }
+.chip.topic.guess { background: var(--fill); color: var(--text-4); }
+.chip.due { background: var(--red-soft); color: var(--red); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tags:empty { display: none; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 4px 4px 10px;
+  border-radius: var(--r-full);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tag button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 6px; border-radius: var(--r-full); line-height: 1.4; }
+.tag button:hover { background: color-mix(in srgb, var(--blue) 18%, transparent); }
+
+/* ── 흰 카드 (설정 칸 등) ── */
+.panel {
+  margin: 0 0 12px;
+  padding: 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+.panel h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+.panel h3 .ico { font-size: 22px; }
+.panel h4 { margin: 24px 0 0; font-size: 14px; font-weight: 700; color: var(--text-3); }
+.panel .hint { font-size: 14px; color: var(--text-3); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+/* 이름–값 목록 */
+.kv { margin: 16px 0 0; display: grid; gap: 0; font-size: 14px; border-radius: var(--r-md); background: var(--surface-2); padding: 6px 16px; }
+.kv div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding: 8px 0; }
+.kv div + div { border-top: 1px solid var(--line); }
+.kv dt { color: var(--text-3); }
+.kv dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kv:empty { display: none; }
+
+/* 접는 도움말 */
+.howto { margin-top: 14px; font-size: 14px; }
+.howto summary { cursor: pointer; color: var(--blue); font-weight: 600; }
+.howto p, .howto ol { margin: 8px 0 0; color: var(--text-3); }
+.howto ol { padding-left: 1.3em; }
+
+/* ── 목록 (토스 리스트: 흰 카드 안에 줄줄이) ── */
+.catalog {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+.catalog:empty { display: none; }
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  width: 100%;
+  padding: 14px 24px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .12s;
+}
+.card:hover { background: var(--surface-2); }
+.card:active { background: var(--fill); }
+.spine { grid-column: 1; grid-row: 1; display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+.spine .date { color: var(--text-4); }
+.card .body { grid-column: 1; grid-row: 2; min-width: 0; }
+.card .star { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--orange); font-size: 16px; }
+.card .title { display: block; font-size: 17px; font-weight: 700; line-height: 1.45; letter-spacing: -.02em; color: var(--text); }
+.card .ex {
+  display: -webkit-box;
+  margin-top: 2px;
+  color: var(--text-3);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── 빈 화면 ── */
+.empty {
+  display: grid;
+  justify-items: center;
+  padding: 48px 24px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  text-align: center;
+}
+.empty::before { content: attr(data-ico); font-family: var(--emoji); font-size: 48px; line-height: 1; margin-bottom: 14px; }
+.empty:not([data-ico])::before { content: none; }
+.empty h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.empty p { margin: 8px auto 20px; max-width: 40ch; color: var(--text-3); }
+.empty p:last-child { margin-bottom: 0; }
+
+/* ── 아래 알림 ── */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  max-width: calc(100vw - 32px);
+  padding: 14px 20px;
+  border-radius: var(--r-md);
+  background: var(--grey-800);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: var(--shadow-3);
+  animation: toast-in .25s var(--ease);
+}
+.toast .linkbtn { color: #90C2FF; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* 위첨자 번호 (원본 기록 링크) */
+.ref {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin: 0 1px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: var(--blue-soft);
+  color: var(--blue);
+  font: 700 11px/1 var(--font);
+  vertical-align: 2px;
+  cursor: pointer;
+}
+.ref:hover { background: var(--blue); color: var(--on-blue); }

@@ -115,7 +115,7 @@ const DEMO_FEEDBACK_URL = ''; // ← 의견 보내기 링크(구글 폼 주소)�
     const G = window.AILGemini;
     if (!G) return;
     const no = () => Promise.reject(new Error(NO_GEMINI));
-    for (const k of ['makeCard', 'makeTables', 'makeBundles', 'classify', 'classifyKinds', 'followUps', 'makeNote', 'draftReport', 'weeklySummary', 'embed']) G[k] = no;
+    for (const k of ['makeCard', 'makeTables', 'makeBundles', 'classify', 'classifyKinds', 'followUps', 'makeNote', 'draftReport', 'weeklySummary', 'embed', 'guessInterests']) G[k] = no;
     G.askRecords = askRecords;
     G.gradeAnswer = gradeAnswer;
     G.check = async () => [];
@@ -386,10 +386,13 @@ const DEMO_FEEDBACK_URL = ''; // ← 의견 보내기 링크(구글 폼 주소)�
   // ───────── 설정: 확장 프로그램 전용 칸 숨기기 + 데모 칸 ─────────
   function settings() {
     const hide = el => el && el.classList.add('demo-hide');
-    ['p-save', 'p-recall', 'p-privacy', 'p-activity', 'p-kinds', 'p-sim', 'p-obs', 'p-autosync', 'p-backup', 'p-gemini', 'p-reload']
+    ['p-save', 'p-recall', 'p-privacy', 'p-activity', 'p-kinds', 'p-sim', 'p-obs', 'p-autosync', 'p-backup', 'p-gemini', 'p-reload', 'p-quick']
       .forEach(id => hide(document.querySelector(`section[aria-labelledby="${id}"]`)));
     hide(document.querySelector('.rail .sync'));
     hide($('act-alert'));
+    // 내 관심사는 규칙 짐작만 (Gemini 짐작 버튼과 그 설명은 숨김)
+    const gem = document.querySelector('#panel-interests .int-gem');
+    if (gem) { hide(gem); if (gem.nextElementSibling && gem.nextElementSibling.matches('p.hint')) hide(gem.nextElementSibling); }
     // 주제 서가: Gemini 일괄 정리 부분만 숨김
     const tp = $('panel-topics');
     if (tp) { let on = false; for (const el of [...tp.children]) { if (el.tagName === 'H4') on = true; if (on) hide(el); } }
@@ -405,7 +408,7 @@ const DEMO_FEEDBACK_URL = ''; // ← 의견 보내기 링크(구글 폼 주소)�
         <button type="button" data-demo="tour">처음 안내 다시 보기</button>
       </div>
       <h4>확장 프로그램에서 쓰는 기능이에요</h4>
-      <p class="hint">아래 기능은 데모에서는 숨겨 두었어요: 구글·클로드·제미나이 자동 저장, “전에 물어봤어요” 알림 설정, 기록 동기화, 옵시디언 연동, 자동 백업, Gemini 키 설정과 자동 정리, 확장 프로그램 다시 불러오기.</p>`;
+      <p class="hint">아래 기능은 데모에서는 숨겨 두었어요: 구글·클로드·제미나이 자동 저장, 어디서나 빠른 찾기(단축키·주소창), “전에 물어봤어요” 알림 설정, 기록 동기화, 옵시디언 연동, 자동 백업, Gemini 키 설정과 자동 정리, 확장 프로그램 다시 불러오기.</p>`;
     head.after(p);
   }
 

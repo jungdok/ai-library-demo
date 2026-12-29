@@ -2,7 +2,9 @@
  * 기록도서관: "전에 물어봤어요" 알림 카드 (0.3.9)
  * 사이트와 상관없이 쓰는 화면 조각. content 스크립트(구글, 나중엔 클로드·제미나이)에서
  *   AILRecall.check({ q, id, threadId })  를 부르면 background에 물어보고, 비슷한 예전 기록이 있으면 오른쪽 위에 카드를 띄움.
- * 한 대화(id)에 한 번만 띄움. 버튼: 기억나요(복습 '기억났어요'와 같음) / 다시 볼래요(도서관에서 열기) / 닫기.
+ * 한 대화(id)에 한 번만 띄움. 버튼: 기억나요(복습 '기억났어요'와 같음) / 다시 볼래요(도서관에서 열기) / 관련 없어요 / ×.
+ * 0.4.21: 반응을 'ail:recall-fb'로 보내서 background가 기준값을 조금씩 맞춤. 관련 없어요 뒤 "이 기록은 다시 안 띄우기".
+ *   카드 위치는 res.pos (tr 오른쪽 위 / br 오른쪽 아래 / tl 왼쪽 위 / bl 왼쪽 아래).
  */
 (() => {
   'use strict';
@@ -13,6 +15,7 @@
   let host = null;
   let shadow = null;
   let hideT = null;
+  let cur = null;     // 지금 카드 { id, score, by, acted }
 
   function bg(msg) {
     return new Promise(resolve => {
@@ -57,9 +60,12 @@
         .btns button:hover { background: rgba(255, 255, 255, .16); }
         .btns .good { background: #8C80FF; color: #14112E; font-weight: 600; }
         .btns .good:hover { background: #A79CFF; }
+        .btns .wrong { margin-left: auto; color: #B9C0CE; }
+        .done button { all: unset; cursor: pointer; margin-left: 6px; padding: 3px 8px; border-radius: 6px; background: rgba(255, 255, 255, .08); color: #F2F4F8; font-size: 12px; }
+        .done button:hover { background: rgba(255, 255, 255, .16); }
         button:focus-visible { outline: 2px solid #A79CFF; outline-offset: 1px; }
         .fresh { display: block; margin-top: 6px; color: #FFC266; font-size: 12.5px; font-weight: 600; }
-        .fresh[hidden], .bundle[hidden] { display: none; }
+        .fresh[hidden], .bundle[hidden], .btns[hidden], .more[hidden], .done[hidden] { display: none; }
         .done { margin-top: 8px; color: #B9C0CE; font-size: 12.5px; }
         @keyframes in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
         @media (prefers-reduced-motion: reduce) { .card { animation: none; } }
@@ -74,24 +80,42 @@
         <div class="btns">
           <button class="good" type="button">기억나요</button>
           <button class="open" type="button">다시 볼래요</button>
-          <button class="close" type="button">닫기</button>
+          <button class="wrong" type="button" title="이 알림이 지금 질문과 관련 없으면 눌러 주세요. 비슷한 알림을 조금 덜 띄워요">관련 없어요</button>
         </div>
         <div class="done" hidden></div>
       </div>`;
     (document.documentElement || document.body).appendChild(host);
     const card = shadow.querySelector('.card');
-    const hide = () => { card.hidden = true; clearTimeout(hideT); };
-    shadow.querySelector('.x').addEventListener('click', hide);
-    shadow.querySelector('.close').addEventListener('click', hide);
+    shadow.querySelector('.x').addEventListener('click', () => { react('close'); hideCard(); });
     // 마우스를 올려 두면 저절로 사라지지 않게
     card.addEventListener('mouseenter', () => clearTimeout(hideT));
-    card.addEventListener('mouseleave', () => { clearTimeout(hideT); hideT = setTimeout(hide, 8000); });
+    card.addEventListener('mouseleave', () => { clearTimeout(hideT); hideT = setTimeout(autoHide, 8000); });
   }
+
+  function hideCard() {
+    clearTimeout(hideT);
+    if (shadow) shadow.querySelector('.card').hidden = true;
+  }
+  // 아무것도 안 누르고 사라지면 'timeout' (기준값은 안 바꿈, 통계에만)
+  function autoHide() { react('timeout'); hideCard(); }
+  // 반응은 카드마다 한 번만 (다시 안 띄우기는 관련 없어요 뒤에 한 번 더)
+  function react(a) {
+    if (!cur || (cur.acted && a !== 'mute')) return;
+    cur.acted = true;
+    bg({ type: 'ail:recall-fb', a, id: cur.id, score: cur.score, by: cur.by });
+  }
+
+  const POS = {
+    tr: 'right:18px;top:76px;', br: 'right:18px;bottom:96px;', // 아래쪽은 저장 알림·버튼 자리라 조금 띄움
+    tl: 'left:18px;top:76px;', bl: 'left:18px;bottom:96px;',
+  };
 
   function show(res) {
     ensure();
     const it = res.item;
     const card = shadow.querySelector('.card');
+    host.style.cssText = 'all:initial;position:fixed;z-index:2147483646;' + (POS[res.pos] || POS.tr);
+    cur = { id: it.id, score: it.score, by: res.by, acted: false };
     shadow.querySelector('.when').textContent = `전에 물어봤어요 · ${fmtDate(it.createdAt)}`;
     shadow.querySelector('.title').textContent = it.title || '';
     shadow.querySelector('.line').textContent = it.line || '';
@@ -112,8 +136,10 @@
     // 버튼은 매번 새로 연결 (이전 카드의 기록 id가 남지 않게)
     const good = shadow.querySelector('.good');
     const open = shadow.querySelector('.open');
+    const wrong = shadow.querySelector('.wrong');
     good.onclick = async () => {
       good.disabled = true;
+      react('good');
       const r = await bg({ type: 'ail:recall-good', id: it.id });
       shadow.querySelector('.btns').hidden = true;
       done.hidden = false;
@@ -122,16 +148,37 @@
         ? `좋아요! 다음 복습은 ${when}${/뒤$/.test(when) ? '예요' : '이에요'}.`
         : '기록을 찾지 못했어요.';
       clearTimeout(hideT);
-      hideT = setTimeout(() => { card.hidden = true; }, 3000);
+      hideT = setTimeout(hideCard, 3000);
     };
     open.onclick = () => {
+      react('open');
       bg({ type: 'ail:open-record', id: it.id });
-      card.hidden = true;
+      hideCard();
+    };
+    // 0.4.21 관련 없어요 → 고마워요 + "이 기록은 다시 안 띄우기"
+    wrong.onclick = () => {
+      react('wrong');
+      shadow.querySelector('.btns').hidden = true;
+      done.hidden = false;
+      done.textContent = '알려 줘서 고마워요. 비슷한 알림을 조금 덜 띄울게요.';
+      const mute = document.createElement('button');
+      mute.type = 'button';
+      mute.textContent = '이 기록은 다시 안 띄우기';
+      mute.onclick = () => {
+        react('mute');
+        done.textContent = '이 기록은 다시 안 띄울게요. (도서관 설정에서 되돌릴 수 있어요)';
+        clearTimeout(hideT);
+        hideT = setTimeout(hideCard, 3000);
+      };
+      done.appendChild(document.createElement('br'));
+      done.appendChild(mute);
+      clearTimeout(hideT);
+      hideT = setTimeout(hideCard, 8000);
     };
     good.disabled = false;
     card.hidden = false;
     clearTimeout(hideT);
-    hideT = setTimeout(() => { card.hidden = true; }, 25000);
+    hideT = setTimeout(autoHide, 25000);
   }
 
   function fmtFuture(ts) {

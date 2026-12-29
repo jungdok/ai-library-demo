@@ -98,6 +98,9 @@
       const r = window.AILSimilar.search(msg.q, pool, { n: 3, wordIndex: window.AILSimilar.buildWordIndex(pool) });
       rec = r.items[0] && r.items[0].rec;
     }
+    // "이 기록은 다시 안 띄우기"(0.4.21), 관심사 알림 끄기(0.4.20)
+    if (rec && ((rawGet('recallFb') || {}).mute || []).includes(rec.id)) rec = null;
+    if (rec && window.AILInterests && window.AILInterests.isQuiet(rec, await window.AILInterests.load())) rec = null;
     if (!rec) return { ok: true, item: null };
     const bundle = rec.bundle && rec.bundle.name;
     const item = { id: rec.id, title: rec.title, callNo: rec.callNo, createdAt: rec.createdAt, line: lineOf(rec), score: 1 };
@@ -122,6 +125,12 @@
         const rec = await window.AILDB.grade(msg.id, 'good');
         dispatch({ type: 'ail:changed' });
         return { ok: !!rec, due: rec && rec.review && rec.review.due };
+      }
+      case 'ail:recall-fb': { // 데모에서는 "다시 안 띄우기"만 기억 (기준값은 안 바꿈)
+        const fb = rawGet('recallFb') || {};
+        const mute = fb.mute || [];
+        if (msg.a === 'mute' && msg.id && !mute.includes(msg.id)) await local.set({ recallFb: Object.assign({}, fb, { mute: mute.concat(msg.id) }) });
+        return { ok: true };
       }
       case 'ail:open-record':
         if (window.AILLib && window.AILLib.openDetail) window.AILLib.openDetail(msg.id);
@@ -262,7 +271,7 @@
   // ───────── db.js가 만든 AILDB를 감싸기: 예시 기록을 다 넣은 뒤에 실행되게 ─────────
   const ASYNC = ['open', 'getAll', 'get', 'getByThread', 'patch', 'remove', 'listTrash', 'restore', 'purge', 'purgeExpired', 'purgedThreads',
     'upsertSession', 'importSessions', 'exportAll', 'listNotes', 'putNote', 'removeNote', 'importNotes', 'listReports', 'putReport', 'removeReport',
-    'importReports', 'grade', 'setReviewOff', 'reviewAct', 'setReview', 'countDue'];
+    'importReports', 'listChats', 'saveChat', 'dropChat', 'importChats', 'grade', 'setReviewOff', 'reviewAct', 'setReview', 'countDue'];
   let wrapped = null;
   Object.defineProperty(window, 'AILDB', {
     configurable: true,

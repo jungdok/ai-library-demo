@@ -37,6 +37,9 @@
   <link rel="stylesheet" href="styles/activity.css">
   <link rel="stylesheet" href="styles/archive.css">
   <link rel="stylesheet" href="styles/fresh.css">
+  <link rel="stylesheet" href="styles/chats.css">
+  <link rel="stylesheet" href="styles/interests.css">
+  <link rel="stylesheet" href="styles/recall.css">
   <link rel="stylesheet" href="styles/responsive.css">
   <link rel="stylesheet" href="demo/demo.css">
 </head>
@@ -113,6 +116,25 @@
     <main class="desk">
       <!-- AI 비서 화면 (0.3.16) -->
       <section id="view-chat" class="view chat" aria-labelledby="ch-h" hidden>
+        <!-- 대화 저장 (0.4.18, lib-chats.js) -->
+        <div class="chat-bar" id="ch-bar">
+          <button type="button" id="ch-new" class="chb-btn" title="지금 대화는 저장해 두고 새로 시작">＋ 새 대화</button>
+          <div class="chb-mid"><span class="chb-title" id="ch-title"></span><span class="chb-note" id="ch-savenote" hidden></span></div>
+          <button type="button" id="ch-copy" class="chb-btn" title="이 대화를 마크다운으로 복사" hidden>📋 복사</button>
+          <button type="button" id="ch-hist" class="chb-btn" aria-expanded="false" aria-controls="ch-panel">🗂 지난 대화 <span class="chb-n" id="ch-hist-n"></span></button>
+        </div>
+        <div class="chat-panel" id="ch-panel" role="dialog" aria-label="지난 대화" hidden>
+          <div class="chp-head">
+            <input type="search" id="chp-q" placeholder="지난 대화에서 찾기" aria-label="지난 대화에서 찾기">
+            <button type="button" id="chp-close" class="chb-btn" aria-label="닫기">✕</button>
+          </div>
+          <ul class="chp-list" id="chp-list"></ul>
+          <p class="chp-none" id="chp-none" hidden></p>
+          <div class="chp-foot">
+            <label class="check"><input type="checkbox" id="set-chat-save" checked> 대화 저장하기</label>
+            <p class="hint">이 브라우저에만 저장되고, 백업 파일에도 들어가요. 제외 키워드가 들어간 대화는 저장하지 않아요.</p>
+          </div>
+        </div>
         <div class="chat-stage">
           <div class="chat-hero" id="ch-hero">
             <div class="avatar big" aria-hidden="true">🤖</div>
@@ -120,12 +142,13 @@
             <h2 id="ch-h">무엇이든 물어보세요</h2>
             <p class="chat-sub" id="ch-sub"></p>
           </div>
+          <div class="chat-recent" id="ch-recent" hidden></div>
           <ol class="chat-log" id="ch-log" aria-live="polite"></ol>
         </div>
         <div class="chat-dock">
           <div class="chat-sugg" id="ch-sugg"></div>
           <form class="chat-form" id="ch-form" autocomplete="off">
-            <textarea id="ch-in" rows="1" placeholder="내 기록에게 물어보기 (예: 피아노 손목 아플 때 뭐라고 했지?)" aria-label="AI 비서에게 질문"></textarea>
+            <textarea id="ch-in" rows="1" placeholder="내 기록에게 물어보기 (예: 와인은 왜 떫다고 했지?)" aria-label="AI 비서에게 질문"></textarea>
             <button type="submit" id="ch-send" aria-label="보내기">↑</button>
           </form>
           <label class="chat-opt" title="지식·방법 기록에 대해 물으면 언제 찾았는지와 단서부터 보여 줘요. 끄면 바로 답해요."><input type="checkbox" id="ch-hint" checked> 💡 기억 기록은 힌트부터</label>
@@ -150,6 +173,34 @@
           <p class="hint">클로드·제미나이는 대화를 열거나 답변이 끝나면 저장돼요. 예전 대화는 한 번 열어 보면 저장돼요. 긴 대화는 위로 스크롤하면 앞부분도 합쳐져요.</p>
         </section>
 
+        <!-- 0.4.20 내 관심사 (lib-interests.js) -->
+        <section class="panel" aria-labelledby="p-interests" id="panel-interests">
+          <h3 id="p-interests"><span class="ico" aria-hidden="true">🧠</span>내 관심사 <span class="int-badge" id="int-badge" hidden></span></h3>
+          <p class="hint">도서관이 내 기록을 보고 짐작한 관심사예요. 맞는지 알려 주면 Gemini가 기록을 정리할 때(유형·묶음 이름) 참고하고, 옵시디언 목차와 AI 비서 추천 질문에도 써요.
+            관심사 기록은 보관함으로 덜 내려가요.</p>
+          <h4 class="int-h">✅ 확인한 관심사</h4>
+          <ul class="int-list" id="int-on"></ul>
+          <p class="hint" id="int-on-none">아직 없어요. 아래 짐작에서 <b>맞아요</b>를 누르거나 직접 넣어 주세요.</p>
+          <form class="int-add" id="int-add" autocomplete="off">
+            <input id="int-add-name" maxlength="24" placeholder="직접 넣기 (예: 와인 양조)" aria-label="관심사 이름">
+            <input id="int-add-words" placeholder="같이 찾을 낱말 (쉼표로, 없어도 돼요)" aria-label="같이 찾을 낱말">
+            <button type="submit">넣기</button>
+          </form>
+          <h4 class="int-h">🤔 도서관이 짐작한 것</h4>
+          <ul class="int-list" id="int-maybe"></ul>
+          <p class="hint" id="int-maybe-none" hidden></p>
+          <div class="int-gem">
+            <button type="button" id="int-gemini">✦ Gemini로 짐작하기</button>
+            <span class="hint" id="int-gemini-at"></span>
+            <p class="hint" id="int-msg" aria-live="polite"></p>
+          </div>
+          <p class="hint">Gemini 짐작은 버튼을 누를 때(1번 호출, 최근 기록 제목·질문만 보내요)와 주간 리포트를 만들 때(같은 호출에 덧붙여서, 호출 수 그대로) 해요.</p>
+          <details class="int-no" id="int-no-box" hidden>
+            <summary>아니라고 한 것 <span id="int-no-n"></span></summary>
+            <ul id="int-no"></ul>
+          </details>
+        </section>
+
         <section class="panel" aria-labelledby="p-recall">
           <h3 id="p-recall"><span class="ico" aria-hidden="true">🔔</span>"전에 물어봤어요" 알림</h3>
           <label class="check"><input type="checkbox" id="set-recall"> 구글 AI 모드에서 질문하면 비슷한 예전 기록 알려 주기</label>
@@ -163,6 +214,50 @@
           <label class="check"><input type="checkbox" id="set-recall-gemini"> Gemini로 뜻까지 비교하기 (질문마다 Gemini 1번, "비슷한 기록 찾기" 준비가 돼 있어야 해요)</label>
           <p class="hint">오른쪽 위에 작은 카드가 떠요. 한 대화에 한 번만, 지금 대화는 빼고 찾아요.
             <b>기억나요</b>는 복습의 "기억났어요"와 같아서 다음 복습이 뒤로 미뤄져요. <b>다시 볼래요</b>는 도서관에서 그 기록을 열어요.</p>
+          <!-- 0.4.21 알림 다듬기 (lib-recall.js) -->
+          <div id="panel-recall-tune">
+            <label class="inline">카드 위치
+              <select id="set-recall-pos">
+                <option value="tr">오른쪽 위</option>
+                <option value="br">오른쪽 아래</option>
+                <option value="tl">왼쪽 위</option>
+                <option value="bl">왼쪽 아래</option>
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" id="set-recall-auto"> <span>내 반응으로 기준값 저절로 맞추기 ("관련 없어요"를 누르면 조금 덜, "기억나요"·"다시 볼래요"를 누르면 조금 더 띄워요)</span></label>
+            <p class="hint rc-tune" id="rc-tune"></p>
+            <div class="rc-stats" id="rc-stats"></div>
+            <p class="hint rc-mute" id="rc-mute" hidden></p>
+            <p class="hint">같은 기록은 한 번 띄우면 3일 동안 쉬어요. 🧠 내 관심사에서 🔕 알림을 끈 관심사의 기록도 안 띄워요.</p>
+            <h4 class="rc-h">🧪 시험해 보기</h4>
+            <form class="rc-test" id="rc-test" autocomplete="off">
+              <input id="rc-test-q" placeholder="구글에 물어볼 것처럼 적어 보세요 (예: 와인은 왜 떫어?)" aria-label="시험할 질문">
+              <button type="submit">알림 뜨는지 보기</button>
+            </form>
+            <div class="rc-test-out" id="rc-test-out" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- 0.4.17 어디서나 빠른 찾기 (lib-quick.js) -->
+        <section class="panel" aria-labelledby="p-quick" id="panel-quick">
+          <h3 id="p-quick"><span class="ico" aria-hidden="true">⚡</span>어디서나 빠른 찾기</h3>
+          <p class="hint">기억이 가물가물할 때 도서관을 열지 않고 바로 찾는 방법 세 가지예요. 제목이 정확하지 않아도 떠오르는 낱말 몇 개면
+            질문·답변·요약·메모까지 뒤져서 가까운 순으로 보여 줘요. 못 찾으면 그 자리에서 구글 AI 모드로 물어볼 수 있어요.</p>
+          <dl class="kv qk-ways">
+            <div><dt>단축키</dt><dd><kbd id="qk-key">Alt+Shift+F</kbd> 어느 화면에서든 작은 찾기 창이 떠요
+              <button type="button" id="qk-keys" class="link">단축키 바꾸기</button>
+              <span class="qk-key-warn" id="qk-key-warn" hidden>다른 단축키와 겹쳐서 정해지지 않았어요. "단축키 바꾸기"에서 정해 주세요.</span></dd></div>
+            <div><dt>주소창</dt><dd><kbd>lib</kbd> 치고 <kbd>Space</kbd> → 찾을 말 (크롬에서 확실히 되고, 웨일은 안 될 수도 있어요)</dd></div>
+            <div><dt>구글 검색</dt><dd>그냥 검색할 때도 결과 오른쪽 위에 <b>📚 내 기록</b>이 떠요 (아래에서 끄고 켜기)</dd></div>
+          </dl>
+          <div class="row">
+            <button type="button" id="qk-open" class="primary">지금 빠른 찾기 열기</button>
+          </div>
+          <label class="check"><input type="checkbox" id="set-serp"> 구글에서 그냥 검색할 때도 비슷한 내 기록 알려 주기 (낱말이 제목·질문·요약에 다 있을 때만)</label>
+          <label class="check"><input type="checkbox" id="set-qhint"> 복습하는 기록(지식·방법)은 답보다 "언제·왜 찾았는지 + 단서"를 먼저 보여 주기</label>
+          <p class="hint">단서를 보고 떠올린 뒤 <b>떠올랐어요</b>를 누르면 복습의 "기억났어요"와 같아서 다음 복습이 뒤로 미뤄지고,
+            <b>기억 안 났어요</b>를 누르면 내일부터 다시 복습해요.</p>
+          <p class="hint" id="qk-msg" role="status"></p>
         </section>
 
         <section class="panel" aria-labelledby="p-privacy" id="panel-privacy">
@@ -528,7 +623,7 @@
         <button type="button" class="hero-ask" data-view="chat"><span class="ico" aria-hidden="true">✨</span>AI 비서에게 물어보기</button>
       </section>
       <div class="search">
-        <input id="q" type="search" placeholder="질문, 답변, 태그, 메모에서 찾기 (예: 피아노 손 아픈 거)" autocomplete="off" aria-label="기록 검색">
+        <input id="q" type="search" placeholder="질문, 답변, 태그, 메모에서 찾기 (예: 와인 떫은맛)" autocomplete="off" aria-label="기록 검색">
         <kbd title="어디서든 / 를 누르면 검색창으로 이동">/</kbd>
       </div>
 
@@ -760,6 +855,7 @@
   <script src="kinds.js"></script>
   <script src="decide.js"></script>
   <script src="context.js"></script>
+  <script src="interests.js"></script>
   <script src="similar.js"></script>
   <script src="gemini.js"></script>
   <script src="obsidian.js"></script>
@@ -775,6 +871,10 @@
   <script src="lib-archive.js"></script>
   <script src="fresh.js"></script>
   <script src="lib-fresh.js"></script>
+  <script src="lib-quick.js"></script>
+  <script src="lib-chats.js"></script>
+  <script src="lib-interests.js"></script>
+  <script src="lib-recall.js"></script>
   <script src="recall-ui.js"></script>
   <script src="demo/demo.js"></script>
 </body>

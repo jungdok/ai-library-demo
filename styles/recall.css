@@ -1,0 +1,22 @@
+/* ─────────────────────────────────────────────
+ * recall.css — "전에 물어봤어요" 알림 다듬기 (0.4.21, lib-recall.js, 설정 #panel-recall-tune)
+ * ───────────────────────────────────────────── */
+#panel-recall-tune { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.rc-tune b, .rc-stats b, .rc-mute b { color: var(--text); }
+.rc-stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; font-size: 13px; color: var(--text-3); }
+.rc-stats span { padding: 4px 10px; border-radius: var(--r-full); background: var(--fill); }
+.rc-h { margin: 18px 0 8px; font-size: 14px; font-weight: 700; color: var(--text-2); }
+.rc-test { display: flex; flex-wrap: wrap; gap: 6px; }
+.rc-test input { flex: 1 1 220px; min-width: 0; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
+.rc-test button { min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--r-sm); background: var(--blue-soft); color: var(--blue); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.rc-test-out { margin-top: 10px; }
+.rc-verdict { margin: 0 0 4px; font-size: 14px; color: var(--text-2); }
+.rc-verdict.ok { color: var(--text); }
+.rc-list { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.rc-list li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 6px 10px; border-radius: var(--r-sm); background: var(--fill); font-size: 13px; }
+.rc-list li.pass { background: var(--blue-soft); }
+.rc-rec { all: unset; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.rc-rec:hover { color: var(--blue); }
+.rc-score { font-variant-numeric: tabular-nums; color: var(--text-2); font-weight: 600; }
+.rc-why { color: var(--text-3); font-size: 12px; }
+.rc-list li.pass .rc-why { color: var(--blue); font-weight: 600; }

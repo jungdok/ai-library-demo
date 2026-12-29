@@ -30,3 +30,11 @@
 .noteview .md h4 { margin-top: 1.8em; }
 .noteview .md h4:first-child { margin-top: 0; }
 .noteview .similar { background: var(--surface); box-shadow: var(--shadow-1); }
+
+/* 어디서나 빠른 찾기 칸 (0.4.17, lib-quick.js) */
+.qk-ways dd { font-weight: 500; line-height: 1.7; }
+.qk-ways kbd { font-size: 12px; }
+#qk-key { color: var(--blue); background: var(--blue-soft); }
+#qk-key.none { color: var(--red); background: var(--red-soft); }
+.qk-ways .link { margin-left: 4px; }
+.qk-key-warn { display: block; color: var(--red); font-size: 13px; }

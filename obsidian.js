@@ -190,7 +190,8 @@
     return [fm.join('\n'), '', `# ${note.title}`, '', body.trim(), '', src.length ? '## 원본 기록\n\n' + src.join('\n') : '', ''].join('\n');
   }
 
-  function indexMd(recs, paths, topics, notes, reports) {
+  // ints: 0.4.20 내가 확인한 관심사 [{ name, why, n }]
+  function indexMd(recs, paths, topics, notes, reports, ints) {
     const now = Date.now();
     const byTopic = new Map();
     for (const r of recs) {
@@ -210,6 +211,7 @@
       '> (AI에게) 주제별 폴더에 기록 하나당 파일 하나("제목 (날짜).md")가 있어요. frontmatter: date, topic, tags, type(어디서 물어봤는지), source_url. 렌즈 사진은 첨부 폴더에.',
       '',
       `기록 ${recs.length}개 · 정리 노트 ${notes.length}개 · 마지막 갱신 ${new Date(now).toLocaleString('ko-KR')}`, '',
+      ...(ints && ints.length ? ['## 내 관심사', '', '> 도서관에서 내가 "맞아요"라고 확인한 관심사예요.', '', ...ints.map(x => `- **${x.name}**${x.why ? ' — ' + x.why : ''} (기록 ${x.n}개)`), ''] : []),
       '## 최근 기록', '',
       ...recs.slice().sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt)).slice(0, 20)
         .filter(r => paths[r.id]).map(r => `- ${link(r)} · ${paths[r.id].dir} · ${SITE[r.type] || ''}`),
@@ -366,10 +368,17 @@
       }
 
       // 5) 목차
-      if (written || removed || opts.full || !old.__index) {
-        await writeFile(dir, 'index.md', indexMd(recs, paths, topics, noteNames, reportNames));
+      // 0.4.20 관심사가 바뀌어도 목차를 다시 씀
+      let ints = [];
+      if (root.AILInterests) {
+        const idata = await root.AILInterests.load().catch(() => null);
+        ints = root.AILInterests.onList(idata).map(x => ({ name: x.name, why: x.why, n: root.AILInterests.recsOf(x, recs).length }));
       }
-      sigs.__index = 1;
+      const indexKey = 'i:' + ints.map(x => x.name + '/' + x.n).join('|');
+      if (written || removed || opts.full || old.__index !== indexKey) {
+        await writeFile(dir, 'index.md', indexMd(recs, paths, topics, noteNames, reportNames, ints));
+      }
+      sigs.__index = indexKey;
       await kvSet('sigs', sigs);
       const info = await setInfo({ at: Date.now(), written, removed, total: recs.length, needPermission: false, error: '' });
       return { ok: true, written, removed, total: recs.length, info };

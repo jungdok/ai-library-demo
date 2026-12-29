@@ -1,0 +1,43 @@
+/* ─────────────────────────────────────────────
+ * interests.css — 내 관심사 (0.4.20, lib-interests.js, 설정 #panel-interests)
+ * ───────────────────────────────────────────── */
+.int-badge { margin-left: 6px; padding: 2px 8px; border-radius: var(--r-full); background: var(--orange-soft); color: var(--orange); font-size: 12px; font-weight: 700; vertical-align: middle; }
+.int-badge[hidden] { display: none; }
+.int-h { margin: 18px 0 8px; font-size: 14px; font-weight: 700; color: var(--text-2); }
+.int-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.int-item { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; padding: 12px 14px; border-radius: var(--r-md); background: var(--fill); }
+.int-item.on { background: var(--blue-soft); }
+.int-item.on.quiet { background: var(--fill); }
+.int-main { flex: 1 1 260px; min-width: 0; display: grid; gap: 3px; }
+.int-name { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+.int-n, .int-by, .int-tag { font-size: 12px; font-weight: 600; color: var(--text-3); }
+.int-by { color: var(--purple); }
+.int-why { margin: 0; font-size: 13px; color: var(--text-3); overflow-wrap: anywhere; }
+.int-ex { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.int-rec { max-width: 100%; padding: 3px 9px; border: 0; border-radius: var(--r-full); background: var(--surface); color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.int-rec:hover { color: var(--blue); }
+.int-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.int-acts button, .int-add button, .int-gem button, .int-edit button, .int-no button {
+  min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--r-sm); background: var(--surface); color: var(--text-2);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.int-acts button:hover, .int-add button:hover, .int-gem button:hover:not(:disabled), .int-edit button:hover, .int-no button:hover { background: var(--fill-hover); }
+.int-acts .primary, .int-edit .primary { background: var(--blue); color: var(--on-blue); }
+.int-acts .primary:hover, .int-edit .primary:hover { background: var(--blue-strong); }
+.int-gem { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.int-gem button { background: var(--purple-soft); color: var(--purple); }
+.int-gem button:disabled { opacity: .5; cursor: default; }
+.int-gem .hint { margin: 0; }
+.int-gem #int-msg { flex-basis: 100%; }
+.int-add, .int-edit { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; width: 100%; }
+.int-add input, .int-edit input {
+  flex: 1 1 160px; min-width: 0; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--surface); color: var(--text); font: inherit; font-size: 14px;
+}
+.int-add button { background: var(--blue-soft); color: var(--blue); }
+.int-no { margin-top: 14px; font-size: 13px; color: var(--text-3); }
+.int-no[hidden] { display: none; }
+.int-no summary { cursor: pointer; font-weight: 600; }
+.int-no ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.int-no li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: var(--r-sm); background: var(--fill); }
+.int-no li span { text-decoration: line-through; }

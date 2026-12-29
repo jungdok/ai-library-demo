@@ -24,6 +24,11 @@
   let archiveRules = '';
   chrome.storage.local.get('settings').then(r => { archiveRules = ((r && r.settings) || {}).archiveRules || ''; }).catch(() => {});
   chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch.settings) archiveRules = (ch.settings.newValue || {}).archiveRules || ''; });
+  // 0.4.20 내가 확인한 관심사 (AILInterests.promptLine). Gemini 분류에 같이 보냄
+  let interests = '';
+  const readInterests = v => { interests = window.AILInterests ? AILInterests.promptLine(AILInterests.clean(v)) : ''; };
+  chrome.storage.local.get('interests').then(r => readInterests(r && r.interests)).catch(() => {});
+  chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch.interests) readInterests(ch.interests.newValue); });
 
   async function addExample(s, kind) {
     const t = String(s.title || '').trim();
@@ -44,7 +49,7 @@
     const kinds = s.kindBy !== 'user';
     const isBuy = s._kind && s._kind.kind === 'buy';
     return {
-      kinds, follow: !s.followUp, examples, neighbors: sameDay(s, 10).map(x => x.title), archiveRules, // 0.4.13 보관함 기준
+      kinds, follow: !s.followUp, examples, neighbors: sameDay(s, 10).map(x => x.title), archiveRules, interests, // 0.4.13 보관함 기준, 0.4.20 관심사
       table: !s.table && (kinds || isBuy), tableSure: !kinds && isBuy, subjects: AILDecide.subjectsOf(S().all), // 0.4.3 비교표
       bundle: !s.bundle, names: AILContext.namesOf(S().all), // 0.4.5 주제 묶음
       fresh: !s.fresh, // 0.4.15 신선도
@@ -584,7 +589,7 @@
   async function runChunk(what, recs, cfg) {
     let n = 0;
     if (what === 'kind') {
-      const got = await AILGemini.classifyKinds(recs, { examples, topics: S().topics, archiveRules }, cfg);
+      const got = await AILGemini.classifyKinds(recs, { examples, topics: S().topics, archiveRules, interests }, cfg);
       for (const s of recs) {
         const r = got[s.id];
         if (!r || s.kindBy === 'user') continue; // 그사이 직접 고른 건 그대로

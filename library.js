@@ -27,6 +27,8 @@
   const HUI = (name, ...a) => { const u = window.AILHint; if (u && typeof u[name] === 'function') return u[name](...a); };
   // 신선도 "다시 확인" (0.4.15, lib-fresh.js)
   const FUI = (name, ...a) => { const u = window.AILFreshUI; if (u && typeof u[name] === 'function') return u[name](...a); };
+  // AI 비서 대화 저장 (0.4.18, lib-chats.js)
+  const CHUI = (name, ...a) => { const u = window.AILChatsUI; if (u && typeof u[name] === 'function') return u[name](...a); };
   const LONG_TURNS = 3; // '질문 많은 대화' 서가: 질문이 이만큼 이상인 대화
 
   // ───────── 유틸 ─────────
@@ -1142,6 +1144,8 @@
       const r = await AILDB.importSessions(list, Array.isArray(data.trash) ? data.trash : []);
       const nn = Array.isArray(data.notes) ? await AILDB.importNotes(data.notes) : 0;
       if (Array.isArray(data.reports)) await AILDB.importReports(data.reports);
+      if (Array.isArray(data.chats) && AILDB.importChats) { await AILDB.importChats(data.chats); CHUI('reload'); }
+      if (data.interests && window.AILInterests) await AILInterests.save(AILInterests.merge(await AILInterests.load(), data.interests)); // 0.4.20
       $('backup-msg').textContent = `새 기록 ${r.added}개를 가져오고, ${r.merged}개는 기존 기록과 합쳤어요.` +
         (r.trashed ? ` 휴지통 기록 ${r.trashed}개도 휴지통에 넣었어요.` : '') + (nn ? ` 정리 노트 ${nn}개도 가져왔어요.` : '');
       await load();
@@ -1878,8 +1882,11 @@
     const out = [];
     if (dueList().length) out.push('오늘 복습할 거 뭐 있어?');
     out.push('이번 주에 뭐 물어봤지?');
-    const tt = topTopic();
-    if (tt) out.push(`${tt[0]} 기록 정리해 줘`);
+    // 0.4.20: 확인한 관심사가 있으면 그걸로, 없으면 기록이 가장 많은 주제로
+    const it = window.AILInterestsUI && AILInterestsUI.pick();
+    const tt = it ? null : topTopic();
+    if (it) out.push(`${it} 기록 정리해 줘`);
+    else if (tt) out.push(`${tt[0]} 기록 정리해 줘`);
     const recent = state.all.slice().sort((a, b) => b.createdAt - a.createdAt)[Math.floor(Math.random() * Math.min(5, state.all.length))];
     if (recent) out.push(`${String(recent.title).slice(0, 18)} 다시 알려 줘`);
     return out.slice(0, 4);
@@ -2099,6 +2106,8 @@
       : '키 없이도 기록을 찾아 드려요. 설정에서 Gemini 키를 넣으면 직접 정리해서 답해요.';
     const last = $('ch-log').lastElementChild;
     if (last) last.scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    // 0.4.18: 대화가 바뀔 때마다 저장 (기다리는 중이면 lib-chats가 건너뜀)
+    CHUI('changed');
   }
 
   function autoGrow() {
@@ -2314,7 +2323,13 @@
       if (useGemini && gm.apiKey) {
         try {
           const pool = recs.slice(-40);
-          const sm = await AILGemini.weeklySummary(pool, { apiKey: gm.apiKey, model: gm.model || AILGemini.DEFAULT_MODEL });
+          const ints = window.AILInterests ? await AILInterests.load() : null; // 0.4.20 같은 호출로 관심사 짐작
+          const sm = await AILGemini.weeklySummary(pool, { apiKey: gm.apiKey, model: gm.model || AILGemini.DEFAULT_MODEL }, { interests: ints });
+          if (ints && sm.interests && sm.interests.length) {
+            const got = AILInterests.addGuesses(ints, sm.interests);
+            await AILInterests.save(got.data);
+            if (got.added) L.push(`🧠 이번 주 기록으로 짐작한 관심사: ${sm.interests.map(x => x.name).join(', ')} (설정 → 내 관심사에서 맞는지 알려 주세요)`, '');
+          }
           const ref = s => s.replace(/\[(\d{1,2})\]/g, (m, n) => (pool[+n - 1] ? `[[id:${pool[+n - 1].id}|${n}]]` : ''));
           if (sm.overview) L.push(sm.overview, '');
           if (sm.points.length) L.push(...sm.points.map(p => `- ${ref(p)}`), '');
@@ -2449,6 +2464,7 @@
     state, $, esc, plain, fmtDate, fmtTime, ago, toast, wait, index, render, renderList, renderCounts, renderReview,
     dueList, daysText, hasCard, cardHtml, turnsHtml, renderMd, showQuizCard, reveal, checkAnswer, DAY, loadSettings, markSel, renderSel,
     openDetail, closeDetail, showView, topicOf, makeNote, openNote, noteId, getWordIdx, selectShelf, userFixed, startOfDay, mondayOf, load, obsSoon,
+    chat, renderChat, chatSend, linkRefs,
     gm: () => gm, setGmFocus: () => { showView('settings'); if (window.AILSettings) AILSettings.open('gm-key'); $('gm-key').focus(); },
   });
 
@@ -2461,8 +2477,27 @@
     $('reload-msg').textContent = `다시 불러왔어요 (버전 ${chrome.runtime.getManifest().version}).`;
     showView('settings');
   }
-  load().then(() => {
-    const id = decodeURIComponent(location.hash.slice(1));
-    if (id && state.all.some(s => s.id === id)) openDetail(id);
-  });
+  // 주소의 # 뒤: '#<기록 id>' = 그 기록 열기, '#q=<검색어>' = 도서관 검색창에 넣기 (0.4.17 빠른 찾기·주소창·구글 검색 "내 기록"에서 옴)
+  // 이미 열린 도서관 탭으로 보낼 땐 background가 주소의 # 뒤만 바꿔서 hashchange로 옴 (페이지를 새로 읽지 않음)
+  function fromHash() {
+    let h = '';
+    try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = location.hash.slice(1); }
+    if (!h || h === 'reloaded') return;
+    if (h.startsWith('q=')) {
+      const q = h.slice(2);
+      history.replaceState(null, '', location.pathname);
+      if (!$('drawer').hidden) closeDetail();
+      showView('library');
+      $('q').value = q;
+      clearTimeout(searchT);
+      state.q = q.trim();
+      renderReview();
+      renderList();
+      $('q').focus();
+      return;
+    }
+    if (state.all.some(s => s.id === h)) openDetail(h);
+  }
+  window.addEventListener('hashchange', fromHash);
+  load().then(fromHash);
 })();

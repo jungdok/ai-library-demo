@@ -500,7 +500,51 @@
     return n;
   }
 
-  // 백업 파일 내용 (휴지통 기록, 정리 노트도 포함, version 3. 0.3.13부터 reports도)
+  // ───────── AI 비서 대화 (0.4.18) ─────────
+  // DB 버전은 그대로 두고 meta store에 { key: 'chat-<id>', value: 대화 } 로 저장
+  // (이름이 put/remove로 시작하지 않는 건 library.js가 옵시디언 동기화로 감싸지 않게)
+  // 대화: { id, title, msgs: [{ role: 'me'|'ai', text, ids, refs, followups, hint, via, action, google, error, at }], createdAt, updatedAt, pinned }
+  async function listChats() {
+    const db = await open();
+    const t = db.transaction('meta', 'readonly');
+    const all = await reqP(t.objectStore('meta').getAll());
+    return all.filter(m => m && typeof m.key === 'string' && m.key.startsWith('chat-') && m.value && Array.isArray(m.value.msgs))
+      .map(m => m.value).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  }
+
+  async function saveChat(c) {
+    const db = await open();
+    const t = db.transaction('meta', 'readwrite');
+    t.objectStore('meta').put({ key: 'chat-' + c.id, value: c });
+    await txDone(t);
+    return c;
+  }
+
+  async function dropChat(id) {
+    const db = await open();
+    const t = db.transaction('meta', 'readwrite');
+    t.objectStore('meta').delete('chat-' + id);
+    await txDone(t);
+  }
+
+  // 백업에서 가져오기: 없거나 더 새것일 때만
+  async function importChats(list) {
+    const db = await open();
+    const t = db.transaction('meta', 'readwrite');
+    const ms = t.objectStore('meta');
+    let n = 0;
+    for (const inc of list || []) {
+      if (!inc || !inc.id || !Array.isArray(inc.msgs)) continue;
+      const ex = await reqP(ms.get('chat-' + inc.id));
+      if (ex && ex.value && (ex.value.updatedAt || 0) >= (inc.updatedAt || 0)) continue;
+      ms.put({ key: 'chat-' + inc.id, value: inc });
+      n++;
+    }
+    await txDone(t);
+    return n;
+  }
+
+  // 백업 파일 내용 (휴지통 기록, 정리 노트도 포함, version 3. 0.3.13부터 reports도, 0.4.18부터 chats도)
   async function exportAll() {
     // 임베딩(emb)은 다시 만들 수 있고 파일만 커지니 백업에서 뺌
     const strip = r => { const { emb, embModel, embSig, ...rest } = r; return rest; };
@@ -508,6 +552,10 @@
     const trash = (await listTrash()).map(strip);
     const notes = await listNotes();
     const reports = await listReports();
+    const chats = await listChats();
+    // 0.4.20 내 관심사 (chrome.storage.local 'interests')
+    let interests = null;
+    try { interests = (await chrome.storage.local.get('interests')).interests || null; } catch (e) { interests = null; }
     return {
       app: 'ai-search-library',
       version: 3,
@@ -516,6 +564,8 @@
       trash,
       notes,
       reports,
+      chats,
+      interests,
     };
   }
 
@@ -612,5 +662,6 @@
     INTERVALS, TRASH_DAYS, reviewOf, isDue, plan, grade, setReviewOff, reviewAct, setReview, countDue, open, getAll, get, getByThread, patch,
     remove, listTrash, restore, purge, purgeExpired, purgedThreads,
     upsertSession, importSessions, exportAll, keyOf, mergeTurns, threadFromUrl,
-    listNotes, putNote, removeNote, importNotes, listReports, putReport, removeReport, importReports };
+    listNotes, putNote, removeNote, importNotes, listReports, putReport, removeReport, importReports,
+    listChats, saveChat, dropChat, importChats };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

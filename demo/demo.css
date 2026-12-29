@@ -117,6 +117,11 @@ body:has(#study:not([hidden])) .demo-fab { display: none; }
   border-radius: var(--r-full); padding: 6px 11px; font: 500 13px/1.2 var(--font); cursor: pointer; white-space: nowrap;
 }
 #ch-foot { display: none; }
+/* "힌트 더·답 보기" 버튼: styles/에 모양이 없어서 어두운 화면에서 글씨가 안 보임 → 데모에서만 우선 보충 */
+.hint-acts button:not(.primary) {
+  padding: 0 14px; border: 0; border-radius: var(--r-sm); background: var(--fill); color: var(--text-2);
+  font-weight: 600; cursor: pointer;
+}
 
 /* 설정 데모 칸 */
 .demo-panel { border: 1px solid color-mix(in srgb, var(--blue) 30%, transparent); }

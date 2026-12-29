@@ -249,19 +249,20 @@
   // ───────── 기록 유형 (0.4.0, kinds.js) ─────────
   const K = () => root.AILKinds;
   // 0.4.13: archiveRules = settings.archiveRules (보관함 기준, 없으면 kinds.js 초안)
-  function kindRules(examples, archiveRules) {
+  // 0.4.20: interests = AILInterests.promptLine (내가 확인한 관심사·아니라고 한 것, 없으면 '')
+  function kindRules(examples, archiveRules, interests) {
     const ex = K().exampleLines(examples);
     return `유형(kind)은 다음 중 하나의 영어 id:
 ${K().promptLines(archiveRules)}
 - 지식과 방법은 "나중에 다시 꺼내 쓸 것"이야. 단순히 그날 필요했던 정보(시간, 위치, 예매, 환불)는 once, 가격·제품 비교나 폰트·도구·여행지 고르기는 buy(결정·선택).
 - 노래 가사·연예인·선수 이야기처럼 재미로 본 건 fun. junk(보관함)는 위 보관함 기준에 맞을 때만.` +
-      (ex ? `\n아래는 내가 직접 고친 예시야. 비슷한 기록은 내 기준을 따라 줘:\n${ex}` : '');
+      (ex ? `\n아래는 내가 직접 고친 예시야. 비슷한 기록은 내 기준을 따라 줘:\n${ex}` : '') + (interests || '');
   }
 
   // opts.kinds: true면 유형·이유·확신·목적 추측도 같은 호출로. opts.examples: 내 기준 예시, opts.neighbors: 같은 날 앞뒤 검색 제목
   function kindLines(opts) {
     const nb = (opts.neighbors || []).filter(Boolean).slice(0, 12);
-    return '\n' + kindRules(opts.examples, opts.archiveRules) + `
+    return '\n' + kindRules(opts.examples, opts.archiveRules, opts.interests) + `
 - kind: 위 유형 id 하나
 - kindWhy: 그렇게 고른 이유 한 줄 (25자 안팎, "~라서" 말투)
 - kindSure: 확실하면 true, 두 유형 사이에서 애매하면 false
@@ -289,7 +290,7 @@ ${K().promptLines(archiveRules)}
     const prompt = PROMPT + (tl ? '\n' + topicLine(tl) : '') + (wantKind ? kindLines(opts) : '') +
       (wantFollow ? '\n- ' + K().followPrompt() + (!wantKind && nb.length ? `\n[같은 날 앞뒤로 찾은 것] ${nb.join(' / ')}` : '') : '') +
       (wantTable ? '\n- ' + D.tablePrompt(opts.subjects, opts.tableSure) : '') +
-      (wantBundle ? '\n- ' + C.bundlePrompt(opts.names) : '') +
+      (wantBundle ? '\n- ' + C.bundlePrompt(opts.names) + (!wantKind && opts.interests ? opts.interests : '') : '') +
       (wantFresh ? '\n- ' + F.prompt() : '') +
       '\n\n---\n' + conversationText(rec);
     const schema = schemaFor(tl);
@@ -415,7 +416,7 @@ ${blocks.join('\n\n')}`;
       return `${i + 1}. (${d.getMonth() + 1}/${d.getDate()} ${r.type === 'lens' ? '렌즈' : 'AI'}) 제목: ${r.title || ''} | 질문: ${qs.slice(0, 200)} | 답변 앞부분: ${a}`;
     });
     const prompt = `아래는 내가 AI에 물어본 대화 목록이야 (시간순, 괄호 안은 날짜). 각 대화를 분류해 줘.
-${kindRules(opts.examples, opts.archiveRules)}
+${kindRules(opts.examples, opts.archiveRules, opts.interests)}
 각 번호(n)마다:
 - kind: 유형 id
 - why: 이유 한 줄 (25자 안팎)
@@ -679,16 +680,19 @@ ${recs.length ? blocksOf(recs, 14000).join('\n\n---\n') : '(관련 기록 없음
   }
 
   // 지난주 기록들 → 주간 리포트의 "핵심 요약" 부분 (마크다운 몇 줄)
-  async function weeklySummary(recs, cfg) {
+  // 0.4.20: opts.interests(관심사 저장 내용)를 주면 같은 호출로 관심사 짐작도 (out.interests)
+  async function weeklySummary(recs, cfg, opts) {
     cfg = cfg || await getConfig();
+    const I = root.AILInterests;
+    const wantInt = !!(opts && opts.interests && I);
     const prompt = `아래는 내가 지난 한 주 동안 AI에 물어본 대화 ${recs.length}개야. 주간 돌아보기용으로 한국어로 정리해 줘.
 - overview: 이번 주에 어떤 것들을 궁금해했는지 2~3문장 (나에게 말하듯 "~했어요" 말투)
 - points: 이번 주에 알게 된 핵심 내용 3~5개. 각각 한 문장, 끝에 근거 대화 번호를 [2]처럼.
-- next: 다음 주에 더 알아보면 좋을 것 1~2개
+- next: 다음 주에 더 알아보면 좋을 것 1~2개` + (wantInt ? '\n- ' + I.guessPrompt(opts.interests) : '') + `
 지어내지 말고 대화 내용만으로.
 
 ${blocksOf(recs, 30000).join('\n\n---\n')}`;
-    const data = await callJson({ ...cfg, what: '주간 리포트' }, prompt, {
+    const schema = {
       type: 'OBJECT',
       properties: {
         overview: { type: 'STRING' },
@@ -696,12 +700,40 @@ ${blocksOf(recs, 30000).join('\n\n---\n')}`;
         next: { type: 'ARRAY', items: { type: 'STRING' } },
       },
       required: ['overview', 'points', 'next'],
-    });
+    };
+    if (wantInt) schema.properties.interests = I.SCHEMA;
+    const data = await callJson({ ...cfg, what: '주간 리포트' }, prompt, schema);
     return {
       overview: String(data.overview || '').trim(),
       points: (data.points || []).map(s => String(s).trim()).filter(Boolean).slice(0, 6),
       next: (data.next || []).map(s => String(s).trim()).filter(Boolean).slice(0, 3),
+      interests: wantInt ? I.fromGemini(data.interests, opts.interests) : [],
     };
+  }
+
+  // 0.4.20 내 관심사 짐작 (설정 "Gemini로 짐작하기" 버튼, 1번 호출). 제목·질문만 보냄 (답변은 안 보냄)
+  async function guessInterests(recs, data, cfg) {
+    cfg = cfg || await getConfig();
+    const I = root.AILInterests;
+    const d = r => { const t = new Date(r.createdAt || 0); return `${t.getMonth() + 1}/${t.getDate()}`; };
+    const lines = [];
+    let size = 0;
+    for (const r of recs) {
+      const qs = (r.turns || []).slice(1, 4).map(t => String((t && t.q) || '').slice(0, 40)).filter(Boolean);
+      const line = `- ${d(r)} ${String(r.title || '').slice(0, 60)}${qs.length ? ' → ' + qs.join(' / ') : ''}${r.bundle && r.bundle.name ? ` [묶음: ${r.bundle.name}]` : ''}`;
+      size += line.length;
+      if (size > 14000) break;
+      lines.push(line);
+    }
+    const prompt = `아래는 내가 AI에 물어본 질문 목록이야 (최근 것부터, 날짜·첫 질문 → 이어서 한 질문).
+${I.guessPrompt(data)}
+지어내지 말고 목록만 보고.
+
+${lines.join('\n')}`;
+    const out = await callJson({ ...cfg, what: '관심사 짐작' }, prompt, {
+      type: 'OBJECT', properties: { interests: I.SCHEMA }, required: ['interests'],
+    });
+    return I.fromGemini(out.interests, data);
   }
 
   // ───────── 임베딩 (비슷한 기록, 말로 찾기용, 0.3.6) ─────────
@@ -758,5 +790,5 @@ ${blocksOf(recs, 30000).join('\n\n---\n')}`;
     return out;
   }
 
-  root.AILGemini = { DEFAULT_MODEL, EMBED_MODEL, quotaDay, nextReset, limitFor, usedToday, getConfig, setConfig, makeCard, makeTables, makeBundles, classify, classifyKinds, followUps, makeNote, gradeAnswer, draftReport, weeklySummary, askRecords, embed, check, FALLBACKS, USE_KEY, quotaWhy, lastModel: () => lastModel };
+  root.AILGemini = { DEFAULT_MODEL, EMBED_MODEL, quotaDay, nextReset, limitFor, usedToday, getConfig, setConfig, makeCard, makeTables, makeBundles, classify, classifyKinds, followUps, makeNote, gradeAnswer, draftReport, weeklySummary, guessInterests, askRecords, embed, check, FALLBACKS, USE_KEY, quotaWhy, lastModel: () => lastModel };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

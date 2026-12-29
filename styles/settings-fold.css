@@ -1,7 +1,8 @@
 /* ─────────────────────────────────────────────
  * settings-fold.css — 설정 칸 접기·펼치기, Gemini 사용량 (0.4.9, lib-settings.js)
  * ───────────────────────────────────────────── */
-#view-settings .viewhead .set-foldall { margin-left: auto; }
+#view-settings .viewhead .set-foldall { margin-left: auto; background: var(--surface); box-shadow: var(--shadow-1); }
+#view-settings .viewhead .set-foldall:hover { background: var(--fill-hover); }
 .panel.fold > h3 { cursor: pointer; user-select: none; margin-bottom: 6px; }
 .panel.fold > h3::after {
   content: '';

@@ -6,7 +6,7 @@
 /* ── 버튼: 기본은 회색 채움(보조), .primary는 파랑 ── */
 .btn,
 .rv-actions button, .sheet-actions > *, .front-btns button,
-.row button, .row .filebtn, .trash-btns button, .backup button, .filebtn,
+.row button, .row .filebtn, .trash-btns button, .backup button, .filebtn, .hint-acts button,
 button.primary, a.primary {
   position: relative;
   display: inline-flex;
@@ -28,7 +28,7 @@ button.primary, a.primary {
 }
 .btn:hover,
 .rv-actions button:hover, .sheet-actions > *:hover, .front-btns button:hover,
-.row button:hover, .row .filebtn:hover, .trash-btns button:hover, .backup button:hover, .filebtn:hover { background: var(--fill-hover); }
+.row button:hover, .row .filebtn:hover, .trash-btns button:hover, .backup button:hover, .filebtn:hover, .hint-acts button:hover { background: var(--fill-hover); }
 button.primary, a.primary, .front-btns button.primary, .btn.primary { background: var(--blue); color: var(--on-blue); }
 button.primary:hover, a.primary:hover, .front-btns button.primary:hover { background: var(--blue-strong); }
 button:active:not(:disabled), a.primary:active { transform: scale(.97); }
